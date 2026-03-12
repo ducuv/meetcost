@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "1.0.0",
+  "id": "meetcost-tab-app-001",
+  "developer": {
+    "name": "Your Name or Company",
+    "websiteUrl": "https://example.com",
+    "privacyUrl": "https://example.com/privacy",
+    "termsOfUseUrl": "https://example.com/terms"
+  },
+  "name": {
+    "short": "MeetCost",
+    "full": "Meeting Cost Calculator"
+  },
+  "description": {
+    "short": "Calculate the real cost of your meetings.",
+    "full": "MeetCost lets you build a directory of participants with hourly rates, add them to a meeting, set the duration, and see the total cost in real time."
+  },
+  "icons": {
+    "outline": "icons/icon-outline-32.png",
+    "color": "icons/icon-color-192.png"
+  },
+  "accentColor": "#1a6b3c",
+  "staticTabs": [
+    {
+      "entityId": "meetcost-main",
+      "name": "Calculator",
+      "contentUrl": "https://YOUR_HOSTED_URL/index.html",
+      "websiteUrl": "https://YOUR_HOSTED_URL/index.html",
+      "scopes": ["personal"]
+    }
+  ],
+  "permissions": ["identity", "messageTeamMembers"],
+  "validDomains": ["YOUR_HOSTED_DOMAIN"]
+}

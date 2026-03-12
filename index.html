@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Cost Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --surface: #ffffff;
+    --surface2: #f9f8f6;
+    --border: #e2ddd6;
+    --border2: #ccc8c0;
+    --accent: #1a6b3c;
+    --accent-light: #eaf4ee;
+    --accent-mid: #b8dfc8;
+    --red: #c0392b;
+    --red-light: #fdf0ef;
+    --text: #1a1814;
+    --text2: #5a5650;
+    --muted: #9a958e;
+    --ink: #2d2a26;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--accent);
+  }
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-left: 10px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    height: calc(100vh - 56px);
+    overflow: hidden;
+  }
+
+  .panel {
+    padding: 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .panel-left  { background: var(--surface); border-right: 1px solid var(--border); }
+  .panel-mid   { background: var(--surface); border-right: 1px solid var(--border); }
+  .panel-right { background: var(--bg); border-left: none; }
+
+  .panel::-webkit-scrollbar { width: 3px; }
+  .panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .sec-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* ADD FORM */
+  .add-form {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .form-row  { display: grid; grid-template-columns: 68px 1fr; gap: 8px; margin-bottom: 8px; }
+  .form-row2 { display: flex; gap: 8px; align-items: flex-end; margin-bottom: 10px; }
+  .form-row2 .field { flex: 1; }
+
+  .clear-inputs-btn {
+    flex-shrink: 0;
+    width: 32px; height: 32px;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    line-height: 1;
+  }
+  .clear-inputs-btn:hover { border-color: var(--border2); color: var(--red); background: var(--red-light); }
+
+  .field label {
+    display: block;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .field input {
+    width: 100%;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0 9px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,107,60,0.1); }
+  .field input::placeholder { color: var(--border2); }
+  .field input.error { border-color: var(--red); box-shadow: 0 0 0 3px rgba(192,57,43,0.1); }
+
+  .save-btn {
+    width: 100%;
+    height: 32px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .save-btn:hover { background: #155c34; transform: translateY(-1px); }
+  .save-btn:active { transform: translateY(0); }
+
+  /* SUGGEST */
+  .suggest-wrap { position: relative; }
+  .suggestions {
+    position: absolute; top: calc(100% + 2px); left: 0; right: 0;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+    z-index: 200; max-height: 180px; overflow-y: auto;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08); display: none;
+  }
+  .suggestions.open { display: block; }
+  .sug-item {
+    padding: 8px 10px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: background 0.1s; border-bottom: 1px solid var(--border);
+  }
+  .sug-item:last-child { border-bottom: none; }
+  .sug-item:hover { background: var(--accent-light); }
+  .sug-item .si-name { font-size: 12px; font-weight: 500; }
+  .sug-item .si-uid  { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); }
+  .sug-item .si-rate { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); font-weight: 500; }
+
+  /* DIRECTORY LIST */
+  .dir-list { display: flex; flex-direction: column; gap: 5px; }
+
+  .dir-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 11px;
+    display: flex; align-items: center; gap: 9px;
+    transition: all 0.15s;
+  }
+  .dir-card.in-meeting { background: var(--accent-light); border-color: var(--accent-mid); }
+
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--border); display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 11px; color: var(--text2); flex-shrink: 0; transition: all 0.15s;
+  }
+  .dir-card.in-meeting .avatar { background: var(--accent); color: #fff; }
+
+  .dir-info { flex: 1; min-width: 0; }
+  .dir-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dir-meta { display: flex; gap: 7px; align-items: center; margin-top: 1px; }
+  .dir-uid  { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); }
+  .dir-rate { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--accent); font-weight: 500; }
+
+  .dir-actions { display: flex; gap: 3px; align-items: center; }
+
+  .toggle-btn {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--border2); background: var(--surface);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 300; transition: all 0.15s; color: var(--text2); flex-shrink: 0;
+    line-height: 1;
+  }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .dir-card.in-meeting .toggle-btn { border-color: var(--red); color: var(--red); background: var(--red-light); }
+  .dir-card.in-meeting .toggle-btn:hover { background: #fae0de; }
+
+  .dir-del {
+    width: 20px; height: 20px; border-radius: 3px; border: none; background: transparent;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--border2); transition: color 0.15s;
+  }
+  .dir-del:hover { color: var(--red); }
+
+  .dir-empty, .meet-empty {
+    padding: 28px 16px; text-align: center;
+    border: 1.5px dashed var(--border); border-radius: 6px;
+    font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); line-height: 2.2;
+  }
+
+  /* DURATION — light panel */
+  .dur-block {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 20px 24px;
+  }
+  .dur-row { display: flex; align-items: center; gap: 12px; justify-content: center; }
+  .dur-btn {
+    width: 38px; height: 38px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text2); font-size: 20px; cursor: pointer; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+  }
+  .dur-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  .dur-display {
+    font-family: 'Bebas Neue', sans-serif; font-size: 54px; color: var(--accent);
+    letter-spacing: 2px; min-width: 90px; text-align: center; line-height: 1;
+  }
+  .dur-min { font-size: 10px; color: var(--muted); text-align: center; margin-top: 2px; font-family: 'DM Mono', monospace; }
+
+  .presets { display: flex; gap: 5px; margin-top: 14px; justify-content: center; flex-wrap: wrap; }
+  .preset {
+    padding: 3px 11px; border: 1px solid var(--border); background: transparent;
+    color: var(--muted); font-family: 'DM Mono', monospace; font-size: 10px;
+    cursor: pointer; border-radius: 20px; transition: all 0.15s;
+  }
+  .preset:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+  .preset.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+  /* MEETING LIST */
+  .meet-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .meet-title {
+    font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 3px; color: var(--ink);
+  }
+  .meet-sub { font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  .clear-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    padding: 4px 10px; font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 1px; cursor: pointer; border-radius: 3px; transition: all 0.15s; text-transform: uppercase;
+  }
+  .clear-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .meeting-list { display: flex; flex-direction: column; gap: 5px; }
+  .meeting-list-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+  }
+
+  .meet-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 6px;
+    padding: 10px 12px;
+    display: grid; grid-template-columns: minmax(40px,52px) minmax(0,1fr) 20px;
+    align-items: center; gap: 6px;
+    animation: fadeSlide 0.18s ease;
+    min-width: 0;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateX(-5px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .mc-uid {
+    font-family: 'DM Mono', monospace; font-size: 9px; color: var(--muted);
+    background: var(--bg); padding: 2px 4px; border-radius: 3px; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .mc-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .mc-rate { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .mc-cost { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); text-align: right; font-weight: 500; white-space: nowrap; }
+  .mc-rem {
+    background: none; border: none; color: var(--border2); cursor: pointer;
+    font-size: 14px; padding: 2px; border-radius: 3px; transition: color 0.15s; line-height: 1;
+    flex-shrink: 0;
+  }
+  .mc-rem:hover { color: var(--red); }
+
+  /* COST PANEL — middle, light bg */
+  .cost-card {
+    background: var(--ink);
+    border-radius: 8px; padding: 32px 24px;
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cost-card::after {
+    content: ''; position: absolute; bottom: -40px; left: 50%; transform: translateX(-50%);
+    width: 260px; height: 100px;
+    background: radial-gradient(ellipse, rgba(26,107,60,0.28) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cost-lbl { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: #5a5650; text-transform: uppercase; margin-bottom: 10px; }
+  .cost-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 120px; line-height: 1;
+    color: #e8f5ee; letter-spacing: -2px;
+    transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1), color 0.2s;
+  }
+  .cost-num.bump { transform: scale(1.04); color: #fff; }
+  .cost-eur { font-size: 52px; vertical-align: top; margin-top: 16px; display: inline-block; opacity: 0.6; }
+  .cost-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .permin { font-family: 'DM Mono', monospace; font-size: 10px; color: #5a5650; }
+  .live-dot { display: flex; align-items: center; gap: 5px; font-family: 'DM Mono', monospace; font-size: 9px; color: #3d9e6a; letter-spacing: 1px; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: #3d9e6a; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .stat-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px; text-align: center;
+  }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--ink); letter-spacing: 1px; }
+  .stat-lbl { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 2px; }
+
+  .breakdown { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .breakdown-hd { padding: 9px 13px; border-bottom: 1px solid var(--border); font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; background: var(--bg); }
+  .br-row { display: flex; align-items: center; padding: 8px 13px; border-bottom: 1px solid var(--border); gap: 9px; font-size: 12px; }
+  .br-row:last-child { border-bottom: none; }
+  .br-bar-wrap { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .br-bar { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s; }
+  .br-name { min-width: 75px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; color: var(--text); }
+  .br-amt  { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); min-width: 55px; text-align: right; }
+  .br-total { display: flex; justify-content: space-between; padding: 9px 13px; border-top: 1.5px solid var(--border2); font-weight: 600; font-size: 12px; color: var(--text); }
+  .br-total span:last-child { font-family: 'DM Mono', monospace; color: var(--accent); }
+  .no-breakdown { padding: 18px; text-align: center; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: 280px 1fr 280px; }
+    .cost-num { font-size: 90px; }
+    .cost-eur { font-size: 40px; margin-top: 12px; }
+  }
+
+  @media (max-width: 860px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      height: auto;
+      overflow: visible;
+    }
+    body { overflow-y: auto; }
+    .panel-left  { border-right: none; border-bottom: 1px solid var(--border); }
+    .panel-mid   { border-right: none; border-bottom: 1px solid var(--border); }
+    .panel-right { border-left: none; border-top: none; }
+    .panel { height: auto; overflow-y: visible; }
+    .cost-num { font-size: 100px; }
+    .logo-sub { display: none; }
+  }
+
+  @media (max-width: 520px) {
+    header { padding: 0 16px; }
+    .panel { padding: 16px; gap: 14px; }
+    .cost-num { font-size: 72px; }
+    .cost-eur { font-size: 30px; margin-top: 10px; }
+    .form-row { grid-template-columns: 58px 1fr; }
+    .meet-card { grid-template-columns: minmax(36px,44px) minmax(0,1fr) minmax(44px,60px) 20px; }
+    .mc-rate { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="logo">MEETCOST</span>
+    <span class="logo-sub">// MEETING COST CALCULATOR</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT: PEOPLE DIRECTORY -->
+  <div class="panel panel-left">
+
+    <div>
+      <div class="sec-label">Add / Update Person</div>
+      <div class="add-form">
+        <div class="form-row">
+          <div class="field">
+            <label>UID</label>
+            <input type="text" id="inpUid" placeholder="U-001" autocomplete="off">
+          </div>
+          <div class="field suggest-wrap">
+            <label>Full Name</label>
+            <input type="text" id="inpName" placeholder="Jane Smith" autocomplete="off">
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+        </div>
+        <div class="form-row2">
+          <div class="field">
+            <label>Rate (€/h)</label>
+            <input type="number" id="inpRate" placeholder="150" min="0" step="0.01">
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;flex-shrink:0">
+            <button class="save-btn" onclick="savePerson()">Save</button>
+            <button class="clear-inputs-btn" onclick="clearInputs()" title="Clear fields">✕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="sec-label" style="margin-bottom:0">Directory &nbsp;<span id="dirCount" style="color:var(--accent);font-size:11px">0</span></div>
+        <input type="text" id="dirSearch" placeholder="search…"
+          style="background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:4px 8px;font-family:'DM Mono',monospace;font-size:10px;border-radius:4px;outline:none;width:90px;transition:border-color 0.15s"
+          onfocus="this.style.borderColor='var(--accent)'" onblur="this.style.borderColor='var(--border)'"
+          oninput="renderDirectory()">
+      </div>
+      <div class="dir-list" id="dirList">
+        <div class="dir-empty">NO PEOPLE YET<br>Add someone above ↑</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MIDDLE: COST DISPLAY -->
+  <div class="panel panel-mid">
+
+    <div class="cost-card">
+      <div class="cost-lbl">Total Meeting Cost</div>
+      <div class="cost-num" id="costNum"><span class="cost-eur">€</span>0</div>
+      <div class="cost-sub">
+        <span class="permin" id="perMin">€0.00 / min</span>
+        <span class="live-dot"><span class="dot"></span>LIVE</span>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-val" id="sPeople">0</div>
+        <div class="stat-lbl">People</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="sDur">60</div>
+        <div class="stat-lbl">Minutes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="sAvg">€0</div>
+        <div class="stat-lbl">Avg €/h</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="sHour">€0</div>
+        <div class="stat-lbl">Per Hour</div>
+      </div>
+    </div>
+
+    <div class="breakdown">
+      <div class="breakdown-hd">Cost Breakdown</div>
+      <div id="breakdownBody">
+        <div class="no-breakdown">Add participants to see breakdown</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: MEETING MANAGEMENT -->
+  <div class="panel panel-right">
+
+    <div class="dur-block">
+      <div class="sec-label" style="text-align:center;margin-bottom:14px">Meeting Duration</div>
+      <div class="dur-row">
+        <button class="dur-btn" onclick="adjustDur(-5)">−</button>
+        <div>
+          <div class="dur-display" id="durDisp">60</div>
+          <div class="dur-min">minutes</div>
+        </div>
+        <button class="dur-btn" onclick="adjustDur(5)">+</button>
+      </div>
+      <div class="presets">
+        <button class="preset" onclick="setDur(15)">15 min</button>
+        <button class="preset" onclick="setDur(30)">30 min</button>
+        <button class="preset active" onclick="setDur(60)">1 h</button>
+        <button class="preset" onclick="setDur(90)">90 min</button>
+        <button class="preset" onclick="setDur(120)">2 h</button>
+        <button class="preset" onclick="setDur(180)">3 h</button>
+      </div>
+    </div>
+
+    <div class="meet-header">
+      <div>
+        <div class="meet-title">Current Meeting</div>
+        <div class="meet-sub"><span id="pCount">0</span> participants &nbsp;·&nbsp; toggle with + from directory ←</div>
+      </div>
+      <button class="clear-btn" onclick="clearMeeting()">Clear All</button>
+    </div>
+
+    <div class="meeting-list-wrap">
+      <div class="meeting-list" id="meetingList">
+        <div class="meet-empty">NO PARTICIPANTS<br><span style="font-size:9px;color:var(--border2)">Click + next to a person in the directory to add them to this meeting</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let duration = 60;
+  let meeting = new Set();
+  let directory = JSON.parse(localStorage.getItem('mc_dir2') || '[]');
+
+  // DURATION
+  function adjustDur(d) { duration = Math.max(1, duration + d); updateDurUI(); recalc(); }
+  function setDur(m) { duration = m; updateDurUI(); recalc(); }
+  function updateDurUI() {
+    document.getElementById('durDisp').textContent = duration;
+    document.getElementById('sDur').textContent = duration;
+    const map = {'15 min':15,'30 min':30,'1 h':60,'90 min':90,'2 h':120,'3 h':180};
+    document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active', map[b.textContent.trim()] === duration));
+  }
+
+  // SAVE PERSON
+  function savePerson() {
+    const uid  = document.getElementById('inpUid').value.trim();
+    const name = document.getElementById('inpName').value.trim();
+    const rate = parseFloat(document.getElementById('inpRate').value);
+    if (!name) { flash('inpName'); return; }
+    if (isNaN(rate) || rate < 0) { flash('inpRate'); return; }
+
+    // Key: prefer UID, else slugify name
+    const key = uid ? uid : ('p-' + name.toLowerCase().replace(/\s+/g,'-'));
+    const existing = directory.findIndex(p => p.key === key || p.name.toLowerCase() === name.toLowerCase());
+    const person = { key, uid: uid || '—', name, rate };
+
+    if (existing >= 0) { directory[existing] = person; }
+    else { directory.unshift(person); }
+
+    saveDir();
+    document.getElementById('inpUid').value = '';
+    document.getElementById('inpName').value = '';
+    document.getElementById('inpRate').value = '';
+    closeSug();
+    renderDirectory();
+    renderMeeting();
+    recalc();
+  }
+
+  function deletePerson(key) {
+    meeting.delete(key);
+    directory = directory.filter(p => p.key !== key);
+    saveDir();
+    renderDirectory();
+    renderMeeting();
+    recalc();
+  }
+
+  function toggleMeeting(key) {
+    meeting.has(key) ? meeting.delete(key) : meeting.add(key);
+    renderDirectory();
+    renderMeeting();
+    recalc();
+  }
+
+  function clearMeeting() { meeting.clear(); renderDirectory(); renderMeeting(); recalc(); }
+
+  function clearInputs() {
+    document.getElementById('inpUid').value = '';
+    document.getElementById('inpName').value = '';
+    document.getElementById('inpRate').value = '';
+    closeSug();
+  }
+
+  function saveDir() { localStorage.setItem('mc_dir2', JSON.stringify(directory)); }
+
+  function flash(id) {
+    const el = document.getElementById(id);
+    el.classList.add('error'); el.focus();
+    setTimeout(() => el.classList.remove('error'), 900);
+  }
+
+  // RENDER DIRECTORY
+  function renderDirectory() {
+    const q = (document.getElementById('dirSearch').value || '').toLowerCase().trim();
+    const filtered = directory.filter(p => !q || p.name.toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
+    document.getElementById('dirCount').textContent = directory.length;
+
+    const el = document.getElementById('dirList');
+    if (!directory.length) {
+      el.innerHTML = '<div class="dir-empty">NO PEOPLE YET<br>Add someone above ↑</div>'; return;
+    }
+    if (!filtered.length) {
+      el.innerHTML = '<div class="dir-empty">No match</div>'; return;
+    }
+
+    el.innerHTML = filtered.map(p => {
+      const inM = meeting.has(p.key);
+      const initials = p.name.split(' ').filter(Boolean).map(w => w[0]).join('').slice(0,2).toUpperCase();
+      return `<div class="dir-card ${inM ? 'in-meeting' : ''}">
+        <div class="avatar">${initials}</div>
+        <div class="dir-info">
+          <div class="dir-name">${esc(p.name)}</div>
+          <div class="dir-meta">
+            <span class="dir-uid">${esc(p.uid)}</span>
+            <span class="dir-rate">€${p.rate}/h</span>
+          </div>
+        </div>
+        <div class="dir-actions">
+          <button class="toggle-btn" onclick="toggleMeeting('${esc(p.key)}')" title="${inM ? 'Remove from meeting' : 'Add to meeting'}">${inM ? '−' : '+'}</button>
+          <button class="dir-del" onclick="deletePerson('${esc(p.key)}')" title="Delete">✕</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // RENDER MEETING
+  function renderMeeting() {
+    const inMeeting = directory.filter(p => meeting.has(p.key));
+    document.getElementById('pCount').textContent = inMeeting.length;
+    const el = document.getElementById('meetingList');
+    if (!inMeeting.length) {
+      el.innerHTML = `<div class="meet-empty">NO PARTICIPANTS<br><span style="font-size:9px;color:var(--border2)">Click + next to a person in the directory to add them</span></div>`;
+      return;
+    }
+    const hrs = duration / 60;
+    el.innerHTML = inMeeting.map(p => {
+      return `<div class="meet-card">
+        <div class="mc-uid">${esc(p.uid)}</div>
+        <div class="mc-name">${esc(p.name)}</div>
+        <button class="mc-rem" onclick="toggleMeeting('${esc(p.key)}')" title="Remove">×</button>
+      </div>`;
+    }).join('');
+  }
+
+  // RECALC
+  function recalc() {
+    const inMeeting = directory.filter(p => meeting.has(p.key));
+    const hrs = duration / 60;
+    const total  = inMeeting.reduce((s, p) => s + p.rate * hrs, 0);
+    const totalPH = inMeeting.reduce((s, p) => s + p.rate, 0);
+    const avg    = inMeeting.length ? totalPH / inMeeting.length : 0;
+    const perMin = duration > 0 ? total / duration : 0;
+
+    const el = document.getElementById('costNum');
+    el.innerHTML = `<span class="cost-eur">€</span>${fmt(total)}`;
+    el.classList.add('bump');
+    setTimeout(() => el.classList.remove('bump'), 280);
+
+    document.getElementById('perMin').textContent = `€${perMin.toFixed(2)} / min`;
+    document.getElementById('sPeople').textContent = inMeeting.length;
+    document.getElementById('sAvg').textContent = `€${Math.round(avg)}`;
+    document.getElementById('sHour').textContent = `€${Math.round(totalPH)}`;
+
+    const bd = document.getElementById('breakdownBody');
+    if (!inMeeting.length) {
+      bd.innerHTML = '<div class="no-breakdown">Add participants to see breakdown</div>'; return;
+    }
+    bd.innerHTML = inMeeting.map(p => {
+      const cost = p.rate * hrs;
+      const pct  = total > 0 ? (cost / total * 100) : 0;
+      return `<div class="br-row">
+        <div class="br-name">${esc(p.name)}</div>
+        <div class="br-bar-wrap"><div class="br-bar" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="br-amt">€${cost.toFixed(2)}</div>
+      </div>`;
+    }).join('') + `<div class="br-total"><span>Total</span><span>€${total.toFixed(2)}</span></div>`;
+  }
+
+  function fmt(n) {
+    if (n >= 10000) return Math.round(n).toLocaleString('de-DE');
+    if (n >= 1000)  return Math.round(n).toString();
+    if (n >= 100)   return n.toFixed(0);
+    return n.toFixed(2);
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // AUTOCOMPLETE
+  const inpName = document.getElementById('inpName');
+  const inpUid  = document.getElementById('inpUid');
+  const inpRate = document.getElementById('inpRate');
+  const sugEl   = document.getElementById('suggestions');
+
+  inpName.addEventListener('input', () => {
+    const q = inpName.value.toLowerCase().trim();
+    if (!q || !directory.length) { closeSug(); return; }
+    const m = directory.filter(p => p.name.toLowerCase().includes(q) || p.uid.toLowerCase().includes(q));
+    if (!m.length) { closeSug(); return; }
+    sugEl.innerHTML = m.map(p => `<div class="sug-item" onclick="fillSug('${esc(p.key)}')">
+      <div><div class="si-name">${esc(p.name)}</div><div class="si-uid">${esc(p.uid)}</div></div>
+      <div class="si-rate">€${p.rate}/h</div>
+    </div>`).join('');
+    sugEl.classList.add('open');
+  });
+
+  inpUid.addEventListener('input', () => {
+    const q = inpUid.value.toLowerCase().trim();
+    if (!q) return;
+    const found = directory.find(p => p.uid.toLowerCase() === q);
+    if (found) { inpName.value = found.name; inpRate.value = found.rate; }
+  });
+
+  function fillSug(key) {
+    const p = directory.find(x => x.key === key);
+    if (!p) return;
+    inpUid.value  = p.uid === '—' ? '' : p.uid;
+    inpName.value = p.name;
+    inpRate.value = p.rate;
+    closeSug();
+  }
+
+  function closeSug() { sugEl.classList.remove('open'); }
+  document.addEventListener('click', e => { if (!e.target.closest('.suggest-wrap')) closeSug(); });
+  [inpUid, inpName, inpRate].forEach(el =>
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { closeSug(); savePerson(); } })
+  );
+
+  // INIT
+  renderDirectory();
+  renderMeeting();
+  recalc();
+</script>
+</body>
+</html>
