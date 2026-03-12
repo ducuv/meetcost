@@ -26,11 +26,11 @@
     {
       "entityId": "meetcost-main",
       "name": "Calculator",
-      "contentUrl": "https://YOUR_HOSTED_URL/index.html",
-      "websiteUrl": "https://YOUR_HOSTED_URL/index.html",
+      "contentUrl": "https://subtle-pegasus-3fd98c.netlify.app/index.html",
+      "websiteUrl": "https://subtle-pegasus-3fd98c.netlify.app/index.html",
       "scopes": ["personal"]
     }
   ],
   "permissions": ["identity", "messageTeamMembers"],
-  "validDomains": ["YOUR_HOSTED_DOMAIN"]
+  "validDomains": ["https://subtle-pegasus-3fd98c.netlify.app"]
 }
